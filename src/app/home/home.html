@@ -1,0 +1,166 @@
+<div class="dashboard">
+  <div class="pokeballs-bg">
+    <div class="floating-ball" *ngFor="let ball of [
+      { x: '5%', y: '10%', size: 50, delay: '0s' },
+      { x: '90%', y: '15%', size: 25, delay: '1.5s' },
+      { x: '75%', y: '80%', size: 40, delay: '0.8s' },
+      { x: '15%', y: '85%', size: 20, delay: '2s' }
+    ]" [style.left]="ball.x" [style.top]="ball.y" [style.animation-delay]="ball.delay">
+      <svg [attr.width]="ball.size" [attr.height]="ball.size" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="48" stroke="#1e293b" stroke-width="4"/>
+        <path d="M2 50 H98" stroke="#1e293b" stroke-width="4"/>
+        <path d="M50 2 A48 48 0 0 1 98 50 H2 A48 48 0 0 1 50 2Z" fill="#dc2626"/>
+        <path d="M50 98 A48 48 0 0 1 2 50 H98 A48 48 0 0 1 50 98Z" fill="#fff"/>
+        <circle cx="50" cy="50" r="14" stroke="#1e293b" stroke-width="4" fill="#fff"/>
+        <circle cx="50" cy="50" r="8" fill="#1e293b" opacity="0.15"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <svg width="36" height="36" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="48" stroke="#1e293b" stroke-width="4"/>
+          <path d="M2 50 H98" stroke="#1e293b" stroke-width="4"/>
+          <path d="M50 2 A48 48 0 0 1 98 50 H2 A48 48 0 0 1 50 2Z" fill="#dc2626"/>
+          <path d="M50 98 A48 48 0 0 1 2 50 H98 A48 48 0 0 1 50 98Z" fill="#fff"/>
+          <circle cx="50" cy="50" r="14" stroke="#1e293b" stroke-width="4" fill="#fff"/>
+          <circle cx="50" cy="50" r="8" fill="#1e293b" opacity="0.15"/>
+        </svg>
+        <h1>Pokédex</h1>
+      </div>
+
+      <button class="btn-config" (click)="activeView = 'settings'">
+        <span class="icon">⚙️</span>
+        <span class="text">Configuración</span>
+      </button>
+    </div>
+      <!-- Boton aleatorio-->
+    <div *ngIf="activeView === 'menu'" class="menu-list">
+      <div class="menu-card" (click)="fetchRandomPokemon()">
+        <div class="menu-icon"><!-- svg para simular una pokedex-->
+          <svg width="28" height="28" viewBox="0 0 100 100">
+          <path d="M0 50 A50 50 0 0 1 100 50 L0 50 Z" fill="#ff1c1c"/>
+          <path d="M0 50 A50 50 0 0 0 100 50 L0 50 Z" fill="#ffffff"/>
+          <rect x="0" y="45" width="100" height="10" fill="#000"/>
+           <circle cx="50" cy="50" r="15" fill="#000"/>
+            <circle cx="50" cy="50" r="8" fill="#fff"/>
+            </svg>
+        </div>
+        <div>
+          <h2>Pokémon Aleatorio</h2>
+          <p>Obtén un Pokémon al azar de la 1ª generación</p>
+        </div>
+      </div>
+
+          <!-- Boton por tipos-->
+      <div class="menu-card" (click)="fetchTypes()">
+        <!-- svg para simular una lista-->
+        <div class="menu-icon"><svg width="28" height="28" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <!-- Hex tipo fuego -->
+          <polygon points="15,18 22,22 22,30 15,34 8,30 8,22" fill="#EE8130"/>
+          <!-- Hex tipo agua -->
+          <polygon points="15,43 22,47 22,55 15,59 8,55 8,47" fill="#6390F0"/>
+          <!-- Hex tipo planta -->
+          <polygon points="15,68 22,72 22,80 15,84 8,80 8,72" fill="#7AC74C"/>
+          <!-- Líneas de lista -->
+           <rect x="30" y="20" width="55" height="8" rx="3" fill="#222"/>
+          <rect x="30" y="45" width="55" height="8" rx="3" fill="#222"/>
+          <rect x="30" y="70" width="55" height="8" rx="3" fill="#222"/>
+          </svg></div>
+          <div>
+          <h2>Listar Tipos</h2>
+          <p>Consulta todos los tipos de Pokémon</p>
+          </div>
+
+          <!-- Boton por nombre-->
+            </div>
+            <div class="menu-card" (click)="openSearch()">
+              <div class="menu-icon">🔍</div>
+              <div>
+                <h2>Buscar por Nombre</h2>
+                <p>Encuentra un Pokémon específico</p>
+              </div>
+            </div>
+          </div>
+
+    <div *ngIf="activeView !== 'menu'">
+      <button class="btn-back" (click)="goBack()">← Volver al menú</button>
+
+      <div *ngIf="activeView === 'settings'">
+        <app-settings></app-settings>
+      </div>
+
+      <form *ngIf="activeView === 'search'" (ngSubmit)="searchPokemon()" class="search-form">
+        <input type="text" placeholder="Nombre del Pokémon (ej: pikachu)" [(ngModel)]="searchName" name="searchName" class="search-input" />
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? '...' : '🔍' }}
+        </button>
+      </form>
+
+      <div *ngIf="loading" class="loading">
+        <div class="spinner">🌀</div>
+        <p>Buscando...</p>
+      </div>
+
+      <div *ngIf="error && !loading" class="error-card">{{ error }}</div>
+
+      <div *ngIf="pokemon && !loading && (activeView === 'random' || activeView === 'search')" class="pokemon-card">
+        <div class="pokemon-header">
+          <img [src]="getArtwork(pokemon)" [alt]="pokemon.name" class="pokemon-img" />
+          <h2 class="pokemon-name">{{ pokemon.name }}</h2>
+          <span class="pokemon-id">#{{ pokemon.id.toString().padStart(3, '0') }}</span>
+          <div class="pokemon-types">
+            <span *ngFor="let t of pokemon.types" class="type-badge" [style.background-color]="getTypeColor(t.type.name)">
+              {{ t.type.name }}
+            </span>
+          </div>
+        </div>
+        <div class="pokemon-body">
+          <div class="pokemon-measures">
+            <div class="measure">
+              <p class="measure-value">{{ (pokemon.height / 10).toFixed(1) }}m</p>
+              <p class="measure-label">Altura</p>
+            </div>
+            <div class="measure">
+              <p class="measure-value">{{ (pokemon.weight / 10).toFixed(1) }}kg</p>
+              <p class="measure-label">Peso</p>
+            </div>
+          </div>
+          <div class="stats">
+            <div *ngFor="let s of pokemon.stats" class="stat-row">
+              <span class="stat-name">{{ s.stat.name.replace('-', ' ') }}</span>
+              <div class="stat-bar-bg">
+                <div class="stat-bar-fill" [style.width]="getStatWidth(s.base_stat)"></div>
+              </div>
+              <span class="stat-value">{{ s.base_stat }}</span>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="activeView === 'random'" class="pokemon-footer">
+          <button class="btn-outline" (click)="fetchRandomPokemon()">🎲 Otro Pokémon aleatorio</button>
+        </div>
+      </div>
+
+      <div *ngIf="activeView === 'types'" class="types-container">
+        <div class="types-grid" *ngIf="!loading || filteredPokemon.length > 0">
+          <div *ngFor="let t of types" class="type-card" (click)="fetchPokemonByType(t.name)" style="cursor: pointer;">
+            <span class="type-dot" [style.background-color]="getTypeColor(t.name)"></span>
+            <span class="type-name">{{ t.name }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="activeView === 'types' && filteredPokemon.length > 0 && !loading" class="filtered-results">
+          <h3>Pokémon encontrados</h3>
+          <div class="mini-grid">
+            <div *ngFor="let item of filteredPokemon" class="mini-card" (click)="searchName = item.pokemon.name; searchPokemon()" style="cursor: pointer;">
+              <img [src]="'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/' + item.pokemon.id + '.png'" [alt]="item.pokemon.name" class="mini-img" (error)="$any($event.target).style.display = 'none'">
+              <p>{{ item.pokemon.name | titlecase }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> </div> </div> <div style="position: fixed; bottom: 10px; right: 10px; background: rgba(0,0,0,0.8); color: lime; padding: 10px; font-family: monospace; font-size: 12px; border-radius: 5px; z-index: 9999; border: 1px solid lime;">
+  DEBUG > loading: {{loading}} | view: {{activeView}} | pokemon: {{ !!pokemon }} | filtered: {{ filteredPokemon.length }}
+</div>
